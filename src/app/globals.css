@@ -8,6 +8,26 @@
   --accent: #f97316;
   --border: #e5e5e5;
   --card: #ffffff;
+  --card-hover: #f5f5f5;
+  --muted: #a3a3a3;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --error: #ef4444;
+}
+
+.dark {
+  --background: #0a0a0a;
+  --foreground: #fafafa;
+  --primary: #ffffff;
+  --secondary: #a3a3a3;
+  --accent: #fb923c;
+  --border: #262626;
+  --card: #171717;
+  --card-hover: #262626;
+  --muted: #525252;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --error: #f87171;
 }
 
 @theme inline {
@@ -21,6 +41,7 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* Custom scrollbar */
@@ -34,12 +55,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d4d4d4;
+  background: var(--muted);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #a3a3a3;
+  background: var(--secondary);
 }
 
 /* Smooth transitions */
@@ -51,16 +72,33 @@ body {
 
 /* Filter pills */
 .filter-pill {
-  @apply px-4 py-2 rounded-full text-sm font-medium border border-neutral-200 bg-white hover:border-neutral-400 cursor-pointer transition-all;
+  @apply px-4 py-2 rounded-full text-sm font-medium border cursor-pointer transition-all;
+  background: var(--card);
+  border-color: var(--border);
+  color: var(--foreground);
+}
+
+.filter-pill:hover {
+  border-color: var(--secondary);
 }
 
 .filter-pill.active {
-  @apply bg-black text-white border-black;
+  background: var(--primary);
+  color: var(--background);
+  border-color: var(--primary);
 }
 
 /* Card hover effect */
 .restaurant-card {
-  @apply bg-white rounded-2xl border border-neutral-100 overflow-hidden hover:shadow-lg hover:border-neutral-200 cursor-pointer;
+  @apply rounded-2xl border overflow-hidden cursor-pointer;
+  background: var(--card);
+  border-color: var(--border);
+}
+
+.restaurant-card:hover {
+  @apply shadow-lg;
+  background: var(--card);
+  border-color: var(--secondary);
 }
 
 /* Price category badges */
@@ -82,4 +120,198 @@ body {
 
 .price-luxury {
   @apply bg-amber-50 text-amber-700;
+}
+
+.dark .price-budget {
+  @apply bg-green-950 text-green-400;
+}
+
+.dark .price-moderate {
+  @apply bg-blue-950 text-blue-400;
+}
+
+.dark .price-premium {
+  @apply bg-purple-950 text-purple-400;
+}
+
+.dark .price-luxury {
+  @apply bg-amber-950 text-amber-400;
+}
+
+/* Score bars */
+.score-bar {
+  @apply h-2 rounded-full bg-neutral-200;
+}
+
+.dark .score-bar {
+  @apply bg-neutral-700;
+}
+
+.score-fill {
+  @apply h-2 rounded-full transition-all duration-500;
+}
+
+.score-fill.food {
+  @apply bg-green-500;
+}
+
+.score-fill.ambiance {
+  @apply bg-purple-500;
+}
+
+.score-fill.service {
+  @apply bg-blue-500;
+}
+
+.score-fill.value {
+  @apply bg-amber-500;
+}
+
+/* Mood pills */
+.mood-pill {
+  @apply px-3 py-1.5 rounded-full text-xs font-medium border cursor-pointer transition-all;
+  background: var(--card);
+  border-color: var(--border);
+}
+
+.mood-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.mood-pill.active {
+  @apply bg-gradient-to-r from-orange-500 to-pink-500 text-white border-transparent;
+}
+
+/* Surprise me button */
+.surprise-btn {
+  @apply relative overflow-hidden px-6 py-3 rounded-full font-semibold text-white;
+  background: linear-gradient(135deg, #f97316 0%, #ec4899 50%, #8b5cf6 100%);
+  background-size: 200% 200%;
+  animation: gradient-shift 3s ease infinite;
+}
+
+.surprise-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 10px 40px -10px rgba(249, 115, 22, 0.5);
+}
+
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Theme toggle */
+.theme-toggle {
+  @apply relative w-14 h-7 rounded-full cursor-pointer transition-all;
+  background: var(--border);
+}
+
+.theme-toggle.dark {
+  background: var(--accent);
+}
+
+.theme-toggle-knob {
+  @apply absolute top-1 left-1 w-5 h-5 rounded-full bg-white shadow-md transition-transform;
+}
+
+.theme-toggle.dark .theme-toggle-knob {
+  transform: translateX(28px);
+}
+
+/* Smart search */
+.smart-search {
+  @apply w-full px-4 py-3 rounded-xl border text-base;
+  background: var(--card);
+  border-color: var(--border);
+  color: var(--foreground);
+}
+
+.smart-search::placeholder {
+  color: var(--muted);
+}
+
+.smart-search:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+}
+
+/* Dish card */
+.dish-card {
+  @apply p-3 rounded-xl border;
+  background: var(--card);
+  border-color: var(--border);
+}
+
+.dish-card.must-try {
+  @apply border-green-200 bg-green-50;
+}
+
+.dish-card.skip {
+  @apply border-amber-200 bg-amber-50;
+}
+
+.dark .dish-card.must-try {
+  @apply border-green-800 bg-green-950;
+}
+
+.dark .dish-card.skip {
+  @apply border-amber-800 bg-amber-950;
+}
+
+/* Star rating */
+.star-rating {
+  @apply flex gap-0.5;
+}
+
+.star {
+  @apply w-4 h-4 text-neutral-300;
+}
+
+.star.filled {
+  @apply text-yellow-400;
+}
+
+/* Glass effect for sticky headers */
+.glass {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.dark .glass {
+  background: rgba(10, 10, 10, 0.8);
+}
+
+/* Actual cost badge */
+.actual-cost {
+  @apply text-xs px-2 py-1 rounded-lg font-medium;
+  background: var(--card-hover);
+  color: var(--foreground);
+}
+
+/* Responsive container */
+.container-main {
+  @apply max-w-7xl mx-auto px-4;
+}
+
+/* Loading skeleton */
+.skeleton {
+  @apply animate-pulse rounded-lg;
+  background: var(--border);
+}
+
+/* PWA install prompt */
+.pwa-prompt {
+  @apply fixed bottom-4 left-4 right-4 p-4 rounded-2xl shadow-2xl z-50;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+@media (min-width: 640px) {
+  .pwa-prompt {
+    @apply left-auto right-4 max-w-sm;
+  }
 }

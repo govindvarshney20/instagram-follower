@@ -14,7 +14,10 @@ export interface FilterState {
   area: string[];
   isVegetarian: boolean | null;
   goodFor: string[];
-  sortBy: 'rank' | 'rating' | 'priceAsc' | 'priceDesc' | 'name';
+  moods: string[];
+  features: string[];
+  sortBy: 'rank' | 'rating' | 'priceAsc' | 'priceDesc' | 'name' | 'value';
+  searchQuery: string;
 }
 
 const CUISINES = [
@@ -30,19 +33,31 @@ const AREAS = [
 ];
 
 const GOOD_FOR = [
-  { id: 'date', label: 'Date Night' },
-  { id: 'family', label: 'Family' },
-  { id: 'groups', label: 'Groups' },
-  { id: 'solo', label: 'Solo' },
-  { id: 'business', label: 'Business' },
-  { id: 'casual', label: 'Casual' }
+  { id: 'date', label: 'Date Night', emoji: '💕' },
+  { id: 'family', label: 'Family', emoji: '👨‍👩‍👧‍👦' },
+  { id: 'groups', label: 'Groups', emoji: '👥' },
+  { id: 'solo', label: 'Solo', emoji: '🧘' },
+  { id: 'business', label: 'Business', emoji: '💼' },
+  { id: 'casual', label: 'Casual', emoji: '😌' }
+];
+
+const MOODS = [
+  { id: 'romantic', label: 'Romantic', emoji: '🌹' },
+  { id: 'lively', label: 'Lively', emoji: '🎉' },
+  { id: 'quiet', label: 'Quiet', emoji: '🤫' },
+  { id: 'trendy', label: 'Trendy', emoji: '✨' },
+  { id: 'cozy', label: 'Cozy', emoji: '🛋️' },
+  { id: 'upscale', label: 'Upscale', emoji: '🥂' },
+  { id: 'instagram-worthy', label: 'Instagrammable', emoji: '📸' },
+  { id: 'hidden-gem', label: 'Hidden Gem', emoji: '💎' },
+  { id: 'legendary', label: 'Legendary', emoji: '👑' }
 ];
 
 const PRICE_CATEGORIES = [
-  { id: 'budget', label: 'Budget (< ₹500)' },
-  { id: 'moderate', label: 'Moderate (₹500-1500)' },
-  { id: 'premium', label: 'Premium (₹1500-3000)' },
-  { id: 'luxury', label: 'Luxury (> ₹3000)' }
+  { id: 'budget', label: '< ₹500', emoji: '💚' },
+  { id: 'moderate', label: '₹500-1500', emoji: '💙' },
+  { id: 'premium', label: '₹1500-3000', emoji: '💜' },
+  { id: 'luxury', label: '> ₹3000', emoji: '💛' }
 ];
 
 export default function Filters({ onFilterChange, totalCount, filteredCount }: FiltersProps) {
@@ -52,11 +67,13 @@ export default function Filters({ onFilterChange, totalCount, filteredCount }: F
     area: [],
     isVegetarian: null,
     goodFor: [],
-    sortBy: 'rank'
+    moods: [],
+    features: [],
+    sortBy: 'rank',
+    searchQuery: ''
   });
 
-  const [showMoreCuisines, setShowMoreCuisines] = useState(false);
-  const [showMoreAreas, setShowMoreAreas] = useState(false);
+  const [expandedSection, setExpandedSection] = useState<string | null>(null);
 
   const updateFilter = (key: keyof FilterState, value: string | boolean | null) => {
     const newFilters = { ...filters };
@@ -65,6 +82,8 @@ export default function Filters({ onFilterChange, totalCount, filteredCount }: F
       newFilters.isVegetarian = value as boolean | null;
     } else if (key === 'sortBy') {
       newFilters.sortBy = value as FilterState['sortBy'];
+    } else if (key === 'searchQuery') {
+      newFilters.searchQuery = value as string;
     } else {
       const arr = newFilters[key] as string[];
       if (arr.includes(value as string)) {
@@ -85,7 +104,10 @@ export default function Filters({ onFilterChange, totalCount, filteredCount }: F
       area: [],
       isVegetarian: null,
       goodFor: [],
-      sortBy: 'rank'
+      moods: [],
+      features: [],
+      sortBy: 'rank',
+      searchQuery: ''
     };
     setFilters(resetFilters);
     onFilterChange(resetFilters);
@@ -95,42 +117,74 @@ export default function Filters({ onFilterChange, totalCount, filteredCount }: F
     filters.priceCategory.length > 0 ||
     filters.area.length > 0 ||
     filters.isVegetarian !== null ||
-    filters.goodFor.length > 0;
+    filters.goodFor.length > 0 ||
+    filters.moods.length > 0;
 
-  const displayedCuisines = showMoreCuisines ? CUISINES : CUISINES.slice(0, 8);
-  const displayedAreas = showMoreAreas ? AREAS : AREAS.slice(0, 6);
+  const activeFilterCount =
+    filters.cuisine.length +
+    filters.priceCategory.length +
+    filters.area.length +
+    (filters.isVegetarian !== null ? 1 : 0) +
+    filters.goodFor.length +
+    filters.moods.length;
 
   return (
-    <div className="bg-white border-b border-neutral-200 sticky top-0 z-40">
+    <div className="glass border-b sticky top-0 z-40" style={{ borderColor: 'var(--border)' }}>
       <div className="max-w-7xl mx-auto px-4 py-4">
-        {/* Top row: Sort and result count */}
+        {/* Top row: Result count, Sort, Clear */}
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-4">
-            <span className="text-sm text-neutral-600">
-              Showing <span className="font-semibold text-black">{filteredCount}</span> of {totalCount} restaurants
+            <span className="text-sm" style={{ color: 'var(--secondary)' }}>
+              Showing <span className="font-semibold" style={{ color: 'var(--foreground)' }}>{filteredCount}</span> of {totalCount}
             </span>
             {hasActiveFilters && (
               <button
                 onClick={clearFilters}
-                className="text-sm text-red-600 hover:text-red-700 font-medium"
+                className="text-sm text-red-500 hover:text-red-600 font-medium flex items-center gap-1"
               >
-                Clear all filters
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+                Clear ({activeFilterCount})
               </button>
             )}
           </div>
           <div className="flex items-center gap-2">
-            <label className="text-sm text-neutral-600">Sort by:</label>
+            <label className="text-sm" style={{ color: 'var(--secondary)' }}>Sort:</label>
             <select
               value={filters.sortBy}
               onChange={(e) => updateFilter('sortBy', e.target.value)}
-              className="text-sm border border-neutral-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-black"
+              className="text-sm border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
+              style={{ background: 'var(--card)', borderColor: 'var(--border)', color: 'var(--foreground)' }}
             >
-              <option value="rank">Ranking</option>
-              <option value="rating">Rating</option>
+              <option value="rank">Top Ranked</option>
+              <option value="rating">Highest Rated</option>
+              <option value="value">Best Value</option>
               <option value="priceAsc">Price: Low to High</option>
               <option value="priceDesc">Price: High to Low</option>
-              <option value="name">Name</option>
+              <option value="name">Name A-Z</option>
             </select>
+          </div>
+        </div>
+
+        {/* Mood-based quick filters (NEW) */}
+        <div className="mb-4">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--muted)' }}>
+              What's the vibe?
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {MOODS.map(mood => (
+              <button
+                key={mood.id}
+                onClick={() => updateFilter('moods', mood.id)}
+                className={`mood-pill ${filters.moods.includes(mood.id) ? 'active' : ''}`}
+              >
+                <span className="mr-1">{mood.emoji}</span>
+                {mood.label}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -138,7 +192,7 @@ export default function Filters({ onFilterChange, totalCount, filteredCount }: F
         <div className="space-y-3">
           {/* Veg/Non-Veg & Good For */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-neutral-500 uppercase tracking-wide mr-2">Type:</span>
+            <span className="text-xs font-medium uppercase tracking-wide mr-2" style={{ color: 'var(--muted)' }}>Type:</span>
             <button
               onClick={() => updateFilter('isVegetarian', filters.isVegetarian === true ? null : true)}
               className={`filter-pill ${filters.isVegetarian === true ? 'active' : ''}`}
@@ -152,14 +206,15 @@ export default function Filters({ onFilterChange, totalCount, filteredCount }: F
               🍗 Non-Veg
             </button>
 
-            <span className="text-neutral-300 mx-2">|</span>
-            <span className="text-xs font-medium text-neutral-500 uppercase tracking-wide mr-2">Good for:</span>
+            <span className="mx-2" style={{ color: 'var(--border)' }}>|</span>
+            <span className="text-xs font-medium uppercase tracking-wide mr-2" style={{ color: 'var(--muted)' }}>Good for:</span>
             {GOOD_FOR.map(item => (
               <button
                 key={item.id}
                 onClick={() => updateFilter('goodFor', item.id)}
                 className={`filter-pill ${filters.goodFor.includes(item.id) ? 'active' : ''}`}
               >
+                <span className="mr-1">{item.emoji}</span>
                 {item.label}
               </button>
             ))}
@@ -167,59 +222,90 @@ export default function Filters({ onFilterChange, totalCount, filteredCount }: F
 
           {/* Price */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-neutral-500 uppercase tracking-wide mr-2">Price:</span>
+            <span className="text-xs font-medium uppercase tracking-wide mr-2" style={{ color: 'var(--muted)' }}>Budget:</span>
             {PRICE_CATEGORIES.map(item => (
               <button
                 key={item.id}
                 onClick={() => updateFilter('priceCategory', item.id)}
                 className={`filter-pill ${filters.priceCategory.includes(item.id) ? 'active' : ''}`}
               >
+                <span className="mr-1">{item.emoji}</span>
                 {item.label}
               </button>
             ))}
           </div>
 
-          {/* Cuisine */}
+          {/* Cuisine - Collapsible */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-neutral-500 uppercase tracking-wide mr-2">Cuisine:</span>
-            {displayedCuisines.map(cuisine => (
-              <button
-                key={cuisine}
-                onClick={() => updateFilter('cuisine', cuisine)}
-                className={`filter-pill ${filters.cuisine.includes(cuisine) ? 'active' : ''}`}
+            <button
+              onClick={() => setExpandedSection(expandedSection === 'cuisine' ? null : 'cuisine')}
+              className="text-xs font-medium uppercase tracking-wide mr-2 flex items-center gap-1"
+              style={{ color: 'var(--muted)' }}
+            >
+              Cuisine
+              <svg
+                className={`w-3 h-3 transition-transform ${expandedSection === 'cuisine' ? 'rotate-180' : ''}`}
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
               >
-                {cuisine}
-              </button>
-            ))}
-            {CUISINES.length > 8 && (
-              <button
-                onClick={() => setShowMoreCuisines(!showMoreCuisines)}
-                className="text-sm text-neutral-500 hover:text-black font-medium"
-              >
-                {showMoreCuisines ? 'Show less' : `+${CUISINES.length - 8} more`}
-              </button>
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            {filters.cuisine.length > 0 && (
+              <span className="text-xs px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300">
+                {filters.cuisine.length} selected
+              </span>
+            )}
+            {expandedSection === 'cuisine' && (
+              <div className="w-full flex flex-wrap gap-2 mt-2 pl-4">
+                {CUISINES.map(cuisine => (
+                  <button
+                    key={cuisine}
+                    onClick={() => updateFilter('cuisine', cuisine)}
+                    className={`filter-pill ${filters.cuisine.includes(cuisine) ? 'active' : ''}`}
+                  >
+                    {cuisine}
+                  </button>
+                ))}
+              </div>
             )}
           </div>
 
-          {/* Area */}
+          {/* Area - Collapsible */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-neutral-500 uppercase tracking-wide mr-2">Area:</span>
-            {displayedAreas.map(area => (
-              <button
-                key={area}
-                onClick={() => updateFilter('area', area)}
-                className={`filter-pill ${filters.area.includes(area) ? 'active' : ''}`}
+            <button
+              onClick={() => setExpandedSection(expandedSection === 'area' ? null : 'area')}
+              className="text-xs font-medium uppercase tracking-wide mr-2 flex items-center gap-1"
+              style={{ color: 'var(--muted)' }}
+            >
+              Area
+              <svg
+                className={`w-3 h-3 transition-transform ${expandedSection === 'area' ? 'rotate-180' : ''}`}
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
               >
-                {area}
-              </button>
-            ))}
-            {AREAS.length > 6 && (
-              <button
-                onClick={() => setShowMoreAreas(!showMoreAreas)}
-                className="text-sm text-neutral-500 hover:text-black font-medium"
-              >
-                {showMoreAreas ? 'Show less' : `+${AREAS.length - 6} more`}
-              </button>
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            {filters.area.length > 0 && (
+              <span className="text-xs px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300">
+                {filters.area.length} selected
+              </span>
+            )}
+            {expandedSection === 'area' && (
+              <div className="w-full flex flex-wrap gap-2 mt-2 pl-4">
+                {AREAS.map(area => (
+                  <button
+                    key={area}
+                    onClick={() => updateFilter('area', area)}
+                    className={`filter-pill ${filters.area.includes(area) ? 'active' : ''}`}
+                  >
+                    {area}
+                  </button>
+                ))}
+              </div>
             )}
           </div>
         </div>

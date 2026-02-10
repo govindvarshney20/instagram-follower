@@ -1,3 +1,18 @@
+export interface DishRecommendation {
+  name: string;
+  rating?: number; // 1-5 stars
+  price?: number;
+  isVegetarian?: boolean;
+  description?: string;
+}
+
+export interface ScoreBreakdown {
+  food: number;      // 1-10
+  ambiance: number;  // 1-10
+  service: number;   // 1-10
+  value: number;     // 1-10
+}
+
 export interface Restaurant {
   id: string;
   name: string;
@@ -5,10 +20,18 @@ export interface Restaurant {
   tagline: string;
   cuisine: string[];
   priceForTwo: number;
+  actualCostForTwo: {  // NEW: Realistic pricing
+    min: number;
+    max: number;
+    note?: string; // e.g., "with drinks" or "food only"
+  };
   priceCategory: 'budget' | 'moderate' | 'premium' | 'luxury';
   rating: number;
   totalReviews: number;
-  rankScore: number; // Internal ranking score (0-100)
+  rankScore: number;
+
+  // NEW: Score breakdown for transparency
+  scores: ScoreBreakdown;
 
   // Location
   area: string;
@@ -28,11 +51,24 @@ export interface Restaurant {
   hasBar: boolean;
   tags: string[];
   goodFor: ('date' | 'family' | 'groups' | 'solo' | 'business' | 'casual')[];
+
+  // NEW: Mood/Vibe tags for smart discovery
+  moods: ('romantic' | 'lively' | 'quiet' | 'trendy' | 'cozy' | 'upscale' | 'casual' | 'instagram-worthy' | 'hidden-gem' | 'legendary')[];
+
+  // NEW: Features for smart search
+  features: string[]; // e.g., "rooftop", "live music", "pet friendly", "outdoor seating", "private dining"
+
   highlights: string[];
 
   // Content
   description: string;
   famousFor: string[];
+
+  // ENHANCED: Dish-level recommendations
+  mustTryDishes: DishRecommendation[];
+  skipDishes?: DishRecommendation[];
+
+  // Legacy (keeping for compatibility)
   mustTry: string[];
   whatToAvoid?: string[];
 
@@ -52,6 +88,10 @@ export interface Restaurant {
   avgWaitTime?: string;
   reservationRequired: boolean;
   parkingAvailable: boolean;
+
+  // NEW: Insider tips
+  insiderTip?: string;
+  bestTimeToVisit?: string;
 
   // Source & Meta
   sources: string[];
@@ -110,11 +150,26 @@ export type AreaType =
   | 'Marathahalli'
   | 'Bellandur';
 
+export type MoodType =
+  | 'romantic'
+  | 'lively'
+  | 'quiet'
+  | 'trendy'
+  | 'cozy'
+  | 'upscale'
+  | 'casual'
+  | 'instagram-worthy'
+  | 'hidden-gem'
+  | 'legendary';
+
 export interface FilterState {
   cuisine: string[];
   priceCategory: string[];
   area: string[];
   isVegetarian: boolean | null;
   goodFor: string[];
-  sortBy: 'rank' | 'rating' | 'priceAsc' | 'priceDesc' | 'name';
+  moods: string[];
+  features: string[];
+  sortBy: 'rank' | 'rating' | 'priceAsc' | 'priceDesc' | 'name' | 'value';
+  searchQuery: string;
 }
